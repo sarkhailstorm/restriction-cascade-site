@@ -132,7 +132,7 @@
             <div class="card">
               <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#mirror"/></svg></span>
               <h3>Mirror</h3>
-              <p>Pages get the root's editors only. Anyone else listed as an editor is changed to view-only. Nobody loses view access. A page whose own restriction is kept (see below) is left as it is.</p>
+              <p>Pages get the root's editors only. Anyone else listed as an editor is changed to view-only. Nobody loses view access. A page whose own restriction is kept (see below) is left as it is. On a page only some people can view, if a root editor cannot view it, Mirror works like Merge there: nobody is changed to view-only, and the run and the activity log say so (see <a href="#view">below</a>).</p>
             </div>
             <div class="card">
               <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#exclude"/></svg></span>
@@ -191,7 +191,7 @@
           <h2>Pages only some people can view<a class="anchor" href="#view" aria-label="Link to Pages only some people can view">#</a></h2>
           <p>
             Restriction Cascade only ever changes who can <em>edit</em>. On a page that only some people can view, it gives edit access only to
-            people who can already view it. Root editors who cannot view the page are skipped, and the run lists them, so you can decide
+            people who can already view it. Root editors who cannot view the page are skipped, and the run lists the page, so you can decide
             whether they should see it.
           </p>
           <p>
@@ -232,7 +232,7 @@
           </p>
           <h3>Activity log</h3>
           <p>
-            Every change is recorded for 90 days: what changed, on which page, whose edit access was added, changed to view-only or taken
+            Every change is recorded for 90 days: what changed, on which page, how many editors were added, changed to view-only or taken
             back, and what triggered it. Page titles are only shown to people who can view that page.
           </p>
           <figure class="figure">
@@ -262,7 +262,7 @@
         <section id="limitations">
           <h2>Limitations<a class="anchor" href="#limitations" aria-label="Link to Limitations">#</a></h2>
           <ul>
-            <li>Confluence reports new pages up to about three minutes late, and occasionally not at all, so a brand-new page can briefly be editable by everyone in the space. If its event never arrives, the app finds it within about 1–2 minutes during the 15-minute watch after activity at a root, and otherwise within about an hour. On trees of more than 500 items such a page stays open until you apply the root again or the root next runs. A page moved in with an edit restriction of its own whose event is lost also waits for the root's next run.</li>
+            <li>Confluence reports new pages up to about three minutes late, and occasionally not at all, so a brand-new page can briefly be editable by everyone in the space. If its event never arrives, the app finds it within about 1–2 minutes during the 15-minute watch after activity at a root, and otherwise within about an hour. On trees of more than 500 items such a page stays open until you apply the root again or the root next runs. The watch and the hourly look only pick up new pages that anyone can edit, and pages moved in from another root: a new page that already has a restriction of its own (for example one restricted when it was created, copied with its restrictions, or moved in with its own) and whose event is lost also waits until you apply the root again or the root next runs.</li>
             <li>A page the app restricted that someone sets back to open is restricted again within about a minute only when Confluence reports that change; otherwise it stays open until the root next runs (<strong>Apply now</strong> does that straight away).</li>
             <li>A page copied under a root together with its restrictions (Confluence's option to copy restrictions) arrives with the source page's restriction on it, and the app treats that as the page's own: in Merge it is kept as it is while everyone on it can already edit the root, so later root editors may not reach it, and it is not opened when the root is lifted. If the app is not a space admin, the app's entry copied with it stays too, because the app did not add it there. To have the root manage a copy, copy it without restrictions, or set the copy back to open and use <strong>Apply now</strong> on the root.</li>
             <li>A page moved <em>out</em> of a root keeps the root's editors until that root is lifted. Moved under another root, it follows that root instead. Moved into an excluded branch, it keeps them.</li>
