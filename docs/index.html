@@ -116,7 +116,7 @@
           </figure>
           <div class="callout ok">
             <svg aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>
-            <p>The dialog shows the run's progress and, when it finishes, which pages changed and which were skipped and why.</p>
+            <p>The dialog shows the run's progress and, when it finishes, how many pages changed, and lists up to 15 that changed and up to 15 that were skipped, with the reason.</p>
           </div>
         </section>
 
@@ -127,12 +127,12 @@
             <div class="card">
               <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#merge"/></svg></span>
               <h3>Merge</h3>
-              <p>Pages anyone could edit become editable only by the root's editors. Pages that already restrict editing keep their editors and also get the root's editors.</p>
+              <p>Pages anyone could edit become editable only by the root's editors and anyone Confluence already lists on them, such as the page's creator. Pages that already restrict editing keep their editors and also get the root's editors, unless their own restriction is kept (see below).</p>
             </div>
             <div class="card">
               <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#mirror"/></svg></span>
               <h3>Mirror</h3>
-              <p>Every page gets exactly the root's editors. Anyone else listed as an editor is changed to view-only. Nobody loses view access.</p>
+              <p>Pages get the root's editors only. Anyone else listed as an editor is changed to view-only. Nobody loses view access. A page whose own restriction is kept (see below) is left as it is.</p>
             </div>
             <div class="card">
               <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#exclude"/></svg></span>
@@ -144,14 +144,28 @@
             <svg aria-hidden="true"><use href="/assets/icons.svg#tree"/></svg>
             <p>Roots can be nested. The nearest root or exclusion above a page decides.</p>
           </div>
+          <h3>A page's own stricter restriction</h3>
+          <p>
+            Restriction Cascade never widens a child's own restriction when every one of its editors can already edit the root; such a
+            restriction is kept. Otherwise Merge adds the root's editors, which widens it, and Mirror replaces it with the root's editors.
+            Either way, Restriction Cascade can later undo exactly what it added.
+          </p>
+          <ul>
+            <li>"Can already edit the root" means the root's edit restriction lists that person or group. In Merge, a person in a group the root lists also counts. In Mirror, they must be listed on the root themselves.</li>
+            <li>This holds whether the page was restricted before the root was set up or narrowed by someone afterwards.</li>
+            <li>If the app is not a space admin, it adds itself as an editor to pages it restricts, and removes that entry when it hands such a page back or the root is lifted (a copy that brought the app's entry with it keeps it; see <a href="#limitations">Limitations</a>). Once it has taken its entry off a page it handed back, it can no longer write there: if Merge or Mirror would change that page again, the run reports it instead.</li>
+          </ul>
         </section>
 
         <section id="automatic">
           <h2>What happens automatically<a class="anchor" href="#automatic" aria-label="Link to What happens automatically">#</a></h2>
           <ul>
-            <li>Content that is <strong>created, moved, copied, restored or unarchived</strong> below a root is restricted within about a minute. A moved or copied page brings its own children with it.</li>
-            <li>When a <strong>root's own editors change</strong>, everything below it is updated again, usually within about a minute and a half.</li>
-            <li>Confluence does not always report that a root's editors changed. An <strong>hourly check</strong> compares each root's editors with the ones last applied and catches any change that was not reported, so it always lands within the hour.</li>
+            <li>Content that is <strong>created, moved, copied, restored or unarchived</strong> below a root is restricted, usually within about 1–2 minutes. A moved or copied page brings its own children with it. A page copied together with its restrictions keeps them as its own (see <a href="#limitations">Limitations</a>).</li>
+            <li>When a <strong>root's own editors change</strong>, everything below it is updated again, usually within about 1–2 minutes. Large trees take longer while the background run works through them.</li>
+            <li>When you <strong>lift the root's restriction</strong> (General access back to open), pages it restricted go back to open, and only the editors it added are removed, usually within about 1–2 minutes. Restrictions people set themselves stay.</li>
+            <li>Confluence does not always report these changes. A <strong>check every five minutes</strong> compares each root that has pages below carrying the app's changes with what was last applied, so a change Confluence did not report lands within about 6 minutes. Other roots (for example one saved but never applied, one whose pages all keep their own restriction, or one that is open with nothing to lift) are checked once an hour.</li>
+            <li>For 15 minutes after a root is saved, applied or updates pages below it, the app also checks that root <strong>every minute</strong>, and on trees of up to 500 items looks for new pages whose event has not arrived. After that, it looks below every restricted root <strong>about once an hour</strong>, so a new page whose event never arrives is restricted within about an hour (trees of up to 500 items).</li>
+            <li>When someone <strong>changes the restrictions of a page the app restricted</strong>, the app looks at that page again within about a minute, when Confluence reports the change: a page only set back to open is restricted again while the root is restricted, and a page whose editors someone changed is handed back to them (see <a href="#modes">Modes</a>).</li>
           </ul>
         </section>
 
@@ -160,7 +174,8 @@
           <ul>
             <li><strong>Apply to all pages below now</strong> brings existing pages in line with the root's current editors.</li>
             <li><strong>Preview changes</strong> lists what an apply would change, without changing anything.</li>
-            <li>Runs happen in the background. You can close the dialog, and stop a run from the dialog or from space settings.</li>
+            <li>On a root whose restriction was lifted, <strong>Preview changes</strong> lists the pages that would go back to open, and <strong>Apply to all pages below now</strong> lifts them straight away.</li>
+            <li>Runs happen in the background. You can close the dialog, and stop a run from the root's dialog (or from space settings for a run you started there).</li>
             <li>One run and one preview per root at a time, and at most three user-started runs per space.</li>
           </ul>
           <figure class="figure narrow">
@@ -168,7 +183,7 @@
               <a href="/assets/img/results.png" title="Open full size"><img src="/assets/img/results.png" width="800" height="790" loading="lazy"
                 alt="A finished run in the dialog: six items checked and changed, the changed pages listed, and one page skipped with the reason."></a>
             </div>
-            <figcaption>A finished run lists every changed page, and every skipped page with the reason.</figcaption>
+            <figcaption>A finished run counts every page, and lists up to 15 changed pages and up to 15 skipped pages, each with the reason. The activity log has them all.</figcaption>
           </figure>
         </section>
 
@@ -178,6 +193,11 @@
             Restriction Cascade only ever changes who can <em>edit</em>. On a page that only some people can view, it gives edit access only to
             people who can already view it. Root editors who cannot view the page are skipped, and the run lists them, so you can decide
             whether they should see it.
+          </p>
+          <p>
+            When the root is lifted, people the app made editors of such a page go back to view-only. If someone made a page view-restricted
+            after the app had added editors to it, those editors are left in place and listed in the activity log, because removing them
+            would also remove their view access.
           </p>
           <div class="callout warn">
             <svg aria-hidden="true"><use href="/assets/icons.svg#alert"/></svg>
@@ -194,7 +214,9 @@
           <p>
             <strong>Space settings → Restriction Cascade</strong> lists the space's roots and exclusions, lets space admins add roots and run them,
             switches the app on or off for the space, and shows the space's activity log. A health panel flags anything that stops the app from
-            working in the space.
+            working in the space. When you switch a space back on, a lift or a change of a root's editors made while it was off is caught up
+            within minutes (within about an hour for a root with no pages below carrying the app's changes); use <strong>Apply now</strong> on a
+            root for pages created or moved while it was off.
           </p>
           <figure class="figure">
             <div class="shot">
@@ -210,8 +232,8 @@
           </p>
           <h3>Activity log</h3>
           <p>
-            Every change is recorded for 90 days: what changed, on which page, whose edit access was added or changed to view-only, and what
-            triggered it. Page titles are only shown to people who can view that page.
+            Every change is recorded for 90 days: what changed, on which page, whose edit access was added, changed to view-only or taken
+            back, and what triggered it. Page titles are only shown to people who can view that page.
           </p>
           <figure class="figure">
             <div class="shot">
@@ -226,10 +248,13 @@
           <h2>Safety<a class="anchor" href="#safety" aria-label="Link to Safety">#</a></h2>
           <ul class="checks">
             <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><span>It never changes who can view a page.</span></li>
-            <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><span>It never deletes permission entries and never replaces a page's restrictions wholesale. Mirror changes extra editors to view-only instead of removing them.</span></li>
+            <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><span>It never replaces a page's restrictions wholesale. It removes only editors it added itself, one person or group at a time, and does not remove entries from a page that only some people can view: it checks the page again right before it takes editors back. Mirror changes extra editors to view-only instead of removing them.</span></li>
+            <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><span>It keeps a record of exactly what it changed on each page, so lifting a root undoes only its own changes. It sets a page back to open only when it restricted that page itself and the root is open.</span></li>
+            <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><span>A person's change wins. If someone removes or changes an editor it added, or the restriction it set, it forgets its own changes on that page, and what it had added becomes the page's own. From then on the page is treated like any page with its own restriction: kept as it is when everyone on it can already edit the root; otherwise Merge adds the root's editors again on the next run, and Mirror makes it exactly the root's. Someone who only sets the page back to open does not take it over: while the root is restricted, the app restricts it again within about a minute (if Confluence does not report that change, the next time it runs the root). Editors people add are never deleted; in Mirror they are view-only while the root is restricted.</span></li>
+            <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><span>If Confluence does not say whether a write worked (a timeout or a server error), the app checks the page on its next visit before it does anything else, instead of assuming the write failed.</span></li>
             <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><span>It re-reads each page just before writing. If someone changed the restrictions in the meantime, it stops and logs a conflict instead of acting on stale data.</span></li>
             <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><span>After every write it reads the page again to check the result.</span></li>
-            <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><span>A cascade never lets anyone change more than Confluence already allows them: only people who can edit the root page and administer its space can set one up.</span></li>
+            <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><span>A cascade never lets anyone change more than Confluence already allows them: only people who can edit the root page and administer its space (or Confluence) can set one up.</span></li>
             <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><span>It runs entirely on Atlassian's platform. No data leaves Atlassian. See the <a href="/privacy/">privacy policy</a>.</span></li>
           </ul>
         </section>
@@ -237,8 +262,14 @@
         <section id="limitations">
           <h2>Limitations<a class="anchor" href="#limitations" aria-label="Link to Limitations">#</a></h2>
           <ul>
-            <li>Confluence reports new pages up to about three minutes late, so a brand-new page can briefly be editable by everyone in the space.</li>
-            <li>Pages moved <em>out</em> of a root keep the editors they had. Nothing is removed automatically.</li>
+            <li>Confluence reports new pages up to about three minutes late, and occasionally not at all, so a brand-new page can briefly be editable by everyone in the space. If its event never arrives, the app finds it within about 1–2 minutes during the 15-minute watch after activity at a root, and otherwise within about an hour. On trees of more than 500 items such a page stays open until you apply the root again or the root next runs. A page moved in with an edit restriction of its own whose event is lost also waits for the root's next run.</li>
+            <li>A page the app restricted that someone sets back to open is restricted again within about a minute only when Confluence reports that change; otherwise it stays open until the root next runs (<strong>Apply now</strong> does that straight away).</li>
+            <li>A page copied under a root together with its restrictions (Confluence's option to copy restrictions) arrives with the source page's restriction on it, and the app treats that as the page's own: in Merge it is kept as it is while everyone on it can already edit the root, so later root editors may not reach it, and it is not opened when the root is lifted. If the app is not a space admin, the app's entry copied with it stays too, because the app did not add it there. To have the root manage a copy, copy it without restrictions, or set the copy back to open and use <strong>Apply now</strong> on the root.</li>
+            <li>A page moved <em>out</em> of a root keeps the root's editors until that root is lifted. Moved under another root, it follows that root instead. Moved into an excluded branch, it keeps them.</li>
+            <li>Version 2.1 kept no record of what it changed. After the upgrade the app reads 2.1's activity log once and takes over each page 2.1 restricted that is still exactly as 2.1 left it, so it follows the root and is lifted with it. The read starts about 17 minutes after the upgrade and usually takes one five-minute check. Until it is done, restricted pages without a record are left as they are, and the app runs their root again once it is done. A page someone changed since 2.1, one now under another root, or one whose changes by the app are older than the 90 days the activity log keeps keeps its restriction as its own; remove it by hand if you need to.</li>
+            <li>Removing a root, or making it an exclusion, leaves pages below as they are. To have the app lift what it handed down, lift the root's restriction while it is still a root.</li>
+            <li>A root that is still restricted but has no editors left is not treated as lifted. Pages below are left as they are.</li>
+            <li>If Confluence drops the event for a change to a root with no pages below carrying the app's changes yet (for example one that was open with nothing to lift), the hourly check picks it up, within about an hour.</li>
             <li>Smart links (embeds) have no restrictions in Confluence, so they are listed as unsupported.</li>
             <li>View-restricted content that the app cannot see is not covered (see <a href="#view">above</a>).</li>
           </ul>
@@ -257,10 +288,19 @@
           </div>
           <h3>Nothing happens below a root</h3>
           <ul>
-            <li>Check that the root page itself restricts editing. A page anyone can edit has no editors to hand down.</li>
+            <li>Check that the root page itself restricts editing. A page anyone can edit has no editors to hand down. (If you lifted a root's restriction, the app lifts what it handed down instead.)</li>
             <li>Check that the app is switched on for the site and for the space.</li>
             <li>Check the activity log in space settings for skipped pages or conflicts.</li>
             <li>If the licence is not active, cascades are paused and the dialog says so.</li>
+          </ul>
+          <h3>A page stayed restricted after I lifted the root</h3>
+          <ul>
+            <li>The page had its own restriction before the app touched it. The app removes only what it added, so that restriction stays.</li>
+            <li>The page was copied under the root together with its restrictions, so they are its own.</li>
+            <li>Someone removed or changed an editor the app added, so the page was handed back to people. The activity log says so.</li>
+            <li>Someone made the page view-restricted after the app added editors to it. Those editors stay, because removing them would also remove their view access.</li>
+            <li>The page was restricted by version 2.1 or earlier and the app could not take it over (see <a href="#limitations">Limitations</a>), sits in an excluded branch, or its root was removed before it was lifted.</li>
+            <li>The app could not finish, for example because it lost access to the page. It keeps trying with a growing delay, and the activity log shows the problem.</li>
           </ul>
         </section>
 

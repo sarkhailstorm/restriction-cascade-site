@@ -93,7 +93,7 @@
           </div>
           <div class="float-card">
             <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#zap"/></svg></span>
-            <div><strong>New pages restricted</strong><span>within about a minute</span></div>
+            <div><strong>New pages restricted</strong><span>usually within 1–2 minutes</span></div>
           </div>
         </div>
       </div>
@@ -128,7 +128,7 @@
               <div class="tree-row l1"><svg class="lock-closed" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg>Vendor Contracts<span class="who who-locked">Finance editors</span></div>
               <div class="tree-row l2"><svg class="lock-closed" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg>Signed Agreements<span class="who who-locked">Finance editors</span></div>
             </div>
-            <p class="muted">Make the parent a cascade root once. Pages created, moved, copied or restored below it get the same editors.</p>
+            <p class="muted">Make the parent a cascade root once. Pages created, moved, copied or restored below it get the same editors (in Merge, a new page's creator keeps edit access too), unless a page already has a stricter restriction of its own.</p>
           </div>
         </div>
       </div>
@@ -146,12 +146,12 @@
           <div class="card">
             <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#merge"/></svg></span>
             <h3>Merge</h3>
-            <p>Pages anyone could edit get the root's editors. Pages that already restrict editing keep their editors and gain the root's.</p>
+            <p>Pages anyone could edit get the root's editors (a new page's creator keeps edit access too). A page with its own restriction keeps it as it is when all its editors can already edit the root; otherwise it keeps its editors and gains the root's.</p>
           </div>
           <div class="card">
             <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#mirror"/></svg></span>
             <h3>Mirror</h3>
-            <p>Every page gets exactly the root's editors. Anyone else listed as an editor is changed to view-only, so nobody loses view access.</p>
+            <p>Pages get the root's editors only. Anyone else listed as an editor is changed to view-only, so nobody loses view access. A page whose editors are all listed on the root keeps its own stricter restriction.</p>
           </div>
           <div class="card">
             <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#exclude"/></svg></span>
@@ -161,7 +161,7 @@
           <div class="card">
             <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#zap"/></svg></span>
             <h3>Automatic</h3>
-            <p>New, moved, copied and restored content is restricted within about a minute, and an hourly check catches anything Confluence did not report.</p>
+            <p>New, moved, copied and restored content is usually restricted within 1–2 minutes. Lift the root's restriction and the pages it restricted open again. A check every five minutes (hourly for roots with nothing below to keep in line yet) catches changes Confluence did not report.</p>
           </div>
           <div class="card">
             <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#eye"/></svg></span>
@@ -232,7 +232,7 @@
             <p class="lead">Space and site settings list every root and keep a 90-day activity log.</p>
             <ul class="checks">
               <li><svg aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg><span><strong>Who triggered each change</strong> and what caused it.</span></li>
-              <li><svg aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg><span><strong>Whose edit access</strong> was added or changed to view-only.</span></li>
+              <li><svg aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg><span><strong>Whose edit access</strong> was added, changed to view-only, or taken back.</span></li>
               <li><svg aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg><span><strong>Switch it on or off</strong> per space or for the whole site.</span></li>
             </ul>
           </div>
@@ -245,14 +245,14 @@
         <div class="section-head">
           <span class="eyebrow">Safety</span>
           <h2>Careful by design</h2>
-          <p class="lead">Permissions are serious. Restriction Cascade only ever adds editors or changes them to view-only, and checks its work.</p>
+          <p class="lead">Permissions are serious. Restriction Cascade changes only who can edit, takes back only what it added itself, and checks its work.</p>
         </div>
         <div class="glance">
           <div><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><p><strong>Never changes who can view</strong>Pages limited to some viewers stay limited, and edit access only goes to people who can already view.</p></div>
-          <div><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><p><strong>Never deletes permission entries</strong>Mirror changes extra editors to view-only instead of removing them.</p></div>
-          <div><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><p><strong>Stops on conflicts</strong>It re-reads each page just before writing, and logs a conflict instead of acting on stale data.</p></div>
+          <div><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><p><strong>Removes only what it added</strong>When a root is lifted it removes only the editors it added, one at a time. Mirror changes extra editors to view-only instead of removing them.</p></div>
+          <div><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><p><strong>Stops on conflicts</strong>It re-reads each page just before writing, and logs a conflict instead of acting on stale data. If someone changes an editor it added, it hands the page back to people.</p></div>
           <div><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><p><strong>Verifies every write</strong>After each change it reads the page again to check the result.</p></div>
-          <div><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><p><strong>No new powers</strong>Only people who can edit the root and administer its space can set up a cascade.</p></div>
+          <div><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><p><strong>No new powers</strong>Only people who can edit the root and administer its space (or Confluence) can set up a cascade.</p></div>
           <div><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><p><strong>Runs on Atlassian</strong>No external servers, and no data leaves Atlassian. <a href="/privacy/">Privacy policy</a></p></div>
         </div>
       </div>
@@ -322,11 +322,15 @@
           </details>
           <details>
             <summary>What is the difference between Merge and Mirror?</summary>
-            <p>Merge adds the root's editors and keeps anyone a page already lists. Mirror makes every page match the root exactly and changes anyone else to view-only. Nobody loses view access with either.</p>
+            <p>Merge adds the root's editors and keeps anyone a page already lists. Mirror gives pages the root's editors only and changes anyone else to view-only. Nobody loses view access with either. With both, a page whose own editors can all edit the root keeps its own stricter restriction (in Mirror, they must be listed on the root).</p>
           </details>
           <details>
             <summary>How quickly are new pages restricted?</summary>
-            <p>Usually within about a minute. Confluence can report new pages up to about three minutes late, so a brand-new page can briefly be editable by everyone in the space.</p>
+            <p>Usually within about 1–2 minutes. Confluence can report new pages up to about three minutes late, and occasionally not at all, so a brand-new page can briefly be editable by everyone in the space. For 15 minutes after a root is saved, applied or updates pages below it, the app also looks for new pages below it every minute, and after that about once an hour, on trees of up to 500 items.</p>
+          </details>
+          <details>
+            <summary>What happens when I lift the root's restriction?</summary>
+            <p>Pages Restriction Cascade restricted go back to open, and only the editors it added are removed, usually within 1–2 minutes (up to about 6 if Confluence drops the event). Restrictions people set themselves stay, and so do editors the app had added to a page before someone changed what it set there: they became the page's own. A page copied under the root together with its restrictions keeps them as its own too. Pages version 2.1 restricted are lifted too, unless someone has changed them since. See the <a href="/docs/#limitations">limitations</a>.</p>
           </details>
           <details>
             <summary>Does any data leave Atlassian?</summary>

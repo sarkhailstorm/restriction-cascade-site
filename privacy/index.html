@@ -45,7 +45,7 @@
         <h1>Privacy Policy</h1>
         <p class="lead">Restriction Cascade runs entirely on Atlassian's platform and keeps as little as it can.</p>
         <div class="meta-line">
-          <span><svg aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>Effective 3 November 2026</span>
+          <span><svg aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>Effective 2 December 2026</span>
           <span><svg aria-hidden="true"><use href="/assets/icons.svg#cloud"/></svg>Runs on Atlassian</span>
         </div>
       </div>
@@ -57,7 +57,7 @@
         <div class="glance">
           <div><svg aria-hidden="true"><use href="/assets/icons.svg#cloud"/></svg><p><strong>No servers of ours</strong>The app runs on Atlassian Forge. No data leaves Atlassian.</p></div>
           <div><svg aria-hidden="true"><use href="/assets/icons.svg#file"/></svg><p><strong>No content stored</strong>No page content, attachments, names or email addresses.</p></div>
-          <div><svg aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg><p><strong>Short retention</strong>Activity log entries last 90 days, job records 14 days.</p></div>
+          <div><svg aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg><p><strong>Limited retention</strong>Activity log entries last 90 days, job records 14 days. Per-page change records are kept while the app's changes are on the page, and for 30 days once the page is found deleted.</p></div>
           <div><svg aria-hidden="true"><use href="/assets/icons.svg#refresh"/></svg><p><strong>Deleted on uninstall</strong>Atlassian deletes the app's data 28 days after uninstall.</p></div>
         </div>
         <p class="muted" style="font-size: 0.92rem;">This summary is for convenience. The full policy below is what applies.</p>
@@ -82,7 +82,7 @@
         <h2 id="stored">3. What the App stores</h2>
         <p>The App stores the following in Atlassian Forge hosted storage for your site:</p>
         <ul>
-          <li><strong>Settings:</strong> whether the App is enabled site-wide and per space, and who may manage cascades.</li>
+          <li><strong>Settings:</strong> whether the App is enabled site-wide and per space, and the account id of the person who last changed each setting.</li>
           <li>
             <strong>Cascade roots:</strong> for each page or folder an administrator marks as a root:
             <ul>
@@ -92,10 +92,43 @@
             </ul>
           </li>
           <li>
-            <strong>Editor fingerprints:</strong> for each cascade root, a one-way hash of who can edit it, so the App can notice when that
-            changes. It contains no account ids or names, and is deleted with the root.
+            <strong>Editor fingerprints:</strong> for each cascade root, one keyed hash (HMAC-SHA256) of its whole editor list and its
+            restriction state, so the App can notice when that changes. It is not a hash per account. It contains no account ids or names,
+            but someone with the key and the editors' account ids could match it, so we treat it as pseudonymous personal data (see
+            <a href="#personal-data">section 5</a>). It is replaced when the root's editors change and a run records them, and it is deleted
+            with the root.
           </li>
-          <li><strong>Background job progress:</strong> counts and a short sample of affected page titles. Deleted after 14 days.</li>
+          <li>
+            <strong>Per-item change records:</strong> for each page, folder, whiteboard or database the App has changed, a record of exactly
+            what the App itself wrote, so it can undo only its own changes when a root's restriction is lifted:
+            <ul>
+              <li>the content id and the id of the root it came from,</li>
+              <li>whether the App restricted editing,</li>
+              <li>salted hashes of the users and groups the App added as editors or changed to view-only, with what each held before.</li>
+            </ul>
+            The records contain no account ids, group ids or names. See <a href="#personal-data">section 5</a> for how the hashes are
+            treated.
+          </li>
+          <li>
+            <strong>Records of what version 2.1 changed:</strong> version 2.1 of the App kept no change records. On a site upgraded from it,
+            the App reads 2.1's activity log once and keeps, for each item 2.1 changed, the id of the root, whether 2.1 restricted editing, and
+            salted hashes of the users and groups 2.1 added as editors or changed to view-only. The App uses them to take over restrictions
+            2.1 set, so that they follow the root and are lifted with it. They contain no account ids, group ids or names.
+          </li>
+          <li>
+            <strong>Background job progress:</strong> counts, a short sample of affected page titles, the account id of the person who
+            started the run or whose change to the root started it, and the root's editor fingerprint at the start of the run. Deleted after
+            14 days.
+          </li>
+          <li>
+            <strong>Working records:</strong> locks, retry timers, notes of roots to run again, the progress of the App's background checks,
+            the keys for the hashes described here, a two-minute cache of who may see a run's progress, named by a keyed hash of their account
+            id, and the content ids of pages below restricted roots. They contain no names, and no account ids except the closed accounts' ids
+            that the weekly erasure (<a href="#personal-data">section 5</a>) keeps until it is done. Locks, retry timers and notes are deleted
+            when their work ends (most also expire within two days at the latest). The content ids are kept while the root is restricted (the
+            App lists them again about every hour), and deleted a day after the App last listed them. The keys and progress records are kept
+            while the App is installed.
+          </li>
           <li>
             <strong>Activity log:</strong> for each change the App makes or each setting someone changes:
             <ul>
@@ -113,20 +146,48 @@
 
         <h2 id="why">4. Why</h2>
         <p>
-          We store this data only to provide the App's function: applying edit restrictions down the page tree, and showing administrators
-          what was changed and why.
+          We store this data only to provide the App's function: applying edit restrictions down the page tree, undoing exactly the App's
+          own changes when a root's restriction is lifted, and showing administrators what was changed and why.
         </p>
 
         <h2 id="personal-data">5. Personal data</h2>
         <p>Atlassian account ids are personal data.</p>
         <ul>
-          <li>As Atlassian's Forge guidelines require, the App reports the account ids it stores to Atlassian every week.</li>
-          <li>When Atlassian reports that an account was closed, the App erases that id from its stored data.</li>
+          <li>
+            As Atlassian's Forge guidelines require, the App reports the account ids it stores to Atlassian every week. For this it keeps a
+            list of those account ids.
+          </li>
+          <li>When Atlassian reports that an account was closed, the App erases that id from its stored data, and then from that list.</li>
+          <li>
+            The per-item change records and the records of what version 2.1 changed hold salted hashes (HMAC-SHA256) of account and group ids
+            instead of the ids themselves. The key for those hashes is stored with the App's data, so someone with that key and an account id
+            could match them. We therefore treat these hashes as pseudonymous personal data. Every account whose hash these records hold is part
+            of the weekly report, and when an account is closed, its hashes are removed from those records too. Otherwise they are deleted with
+            their record (see <a href="#retention">section 6</a>).
+          </li>
+          <li>
+            The editor fingerprint of a root (<a href="#stored">section 3</a>) is one keyed hash of its whole editor list, not of any single
+            account, so it is not reported or erased per account. A closed account drops out of it when the root's editors next change and a
+            run records them, and it is deleted with the root (see <a href="#retention">section 6</a>).
+          </li>
         </ul>
 
         <h2 id="retention">6. Retention and deletion</h2>
         <ul>
           <li>Activity log entries expire after 90 days. Job records expire after 14 days.</li>
+          <li>
+            A per-item change record is kept while the App's changes are on that item, with no fixed expiry. It is deleted when the App undoes
+            its changes there (the root's restriction is lifted), when someone changes the App's changes on that item by hand (the App hands
+            it back), when the App finds the item under an exclusion, or 30 days after the App first finds the item missing. The App looks
+            for deleted items every hour, a few records at a time, so on a site with many records it can take some days before a deleted item
+            is first found missing. If a root is removed while items below it still carry the App's changes, their records stay until one of
+            these happens or the App is uninstalled.
+          </li>
+          <li>
+            A record of what version 2.1 changed on an item is deleted the next time the App handles that item (it then becomes a change
+            record, or the restriction counts as the item's own). Otherwise it follows the same rules as a change record.
+          </li>
+          <li>The editor fingerprint of a root is deleted with the root, and its copy in a job record with that record.</li>
           <li>When the App is uninstalled, Atlassian deletes all of the App's stored data 28 days later.</li>
         </ul>
 

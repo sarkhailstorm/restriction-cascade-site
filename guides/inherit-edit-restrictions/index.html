@@ -25,7 +25,7 @@
     "description": "Confluence Cloud passes view restrictions down to child pages, but not edit restrictions. What that means, the workarounds, and how to make editors follow the page tree automatically.",
     "image": "https://cascade.findigo.in/assets/img/og.png",
     "datePublished": "2026-11-23",
-    "dateModified": "2026-11-23",
+    "dateModified": "2026-12-02",
     "mainEntityOfPage": "https://cascade.findigo.in/guides/inherit-edit-restrictions/",
     "author": { "@type": "Organization", "name": "Findigo", "url": "https://cascade.findigo.in/" },
     "publisher": { "@type": "Organization", "name": "Findigo", "url": "https://cascade.findigo.in/" }
@@ -67,7 +67,7 @@
           In Confluence Cloud, child pages inherit view restrictions from their parent, but not edit restrictions. Here is what that means,
           the workarounds that exist, and how to make editors follow the page tree automatically.
         </p>
-        <p class="meta-line">Updated 23 November 2026 · 5 minute read</p>
+        <p class="meta-line">Updated 2 December 2026 · 5 minute read</p>
       </div>
     </section>
 
@@ -141,19 +141,20 @@
             <li>Click <strong>Save and apply to all pages below</strong>. You can preview the changes first.</li>
           </ol>
           <p>
-            From then on, pages created, moved, copied or restored below the root get the same editors within about a minute, and when the root's
-            editors change, the pages below follow.
+            From then on, pages created, moved, copied or restored below the root get its editors, usually within 1–2 minutes, and when the
+            root's editors change, the pages below follow. (A page copied together with its restrictions keeps them as its own.) When you lift the root's restriction, pages it restricted go back to open, and only the
+            editors it added are removed.
           </p>
           <div class="mode-grid">
             <div class="card">
               <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#merge"/></svg></span>
               <h3>Merge</h3>
-              <p>Pages anyone could edit get the root's editors. Pages that already restrict editing keep their editors and gain the root's.</p>
+              <p>Pages anyone could edit get the root's editors (a new page's creator keeps edit access too). A page with its own restriction keeps it as it is when all its editors can already edit the root; otherwise it keeps its editors and gains the root's.</p>
             </div>
             <div class="card">
               <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#mirror"/></svg></span>
               <h3>Mirror</h3>
-              <p>Every page gets exactly the root's editors. Anyone else listed as an editor is changed to view-only.</p>
+              <p>Pages get the root's editors only. Anyone else listed as an editor is changed to view-only. A page whose editors are all listed on the root keeps its own stricter restriction.</p>
             </div>
             <div class="card">
               <span class="icon"><svg aria-hidden="true"><use href="/assets/icons.svg#exclude"/></svg></span>
